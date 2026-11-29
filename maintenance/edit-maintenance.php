@@ -1,70 +1,54 @@
 <?php
+require_once __DIR__ . '/../db/db.php';
+require_once __DIR__ . '/../security/auth.php';
+
+$pdo = openDatabase();
+$user = requireLogin($pdo);
+requireRole($user, ['Admin']);
+
 $pageTitle = 'Edit Maintenance Request';
 $activePage = 'maintenance';
-$requests = [
-    [
-        'request_id' => 'REQ-001',
-        'unit' => '101',
-        'issue' => 'Leaking Faucet',
-        'status' => 'Pending',
-        'description' => 'The kitchen faucet is leaking and needs to be repaired.',
-        'submitdate' => '10/18/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-002',
-        'unit' => '204',
-        'issue' => 'AC not cooling',
-        'status' => 'In progress',
-        'description' => 'The air conditioning unit is not cooling effectively.',
-        'submitdate' => '10/24/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-003',
-        'unit' => '305',
-        'issue' => 'Broken Window',
-        'status' => 'Completed',
-        'description' => 'The window in the living room is broken and needs to be replaced.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-004',
-        'unit' => '406',
-        'issue' => 'Dishwasher not draining',
-        'status' => 'In progress',
-        'description' => 'The dishwasher is not draining properly and needs to be serviced.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-005',
-        'unit' => '507',
-        'issue' => 'Electrical Outlet not working',
-        'status' => 'Completed',
-        'description' => 'The electrical outlet in the living room is not working and needs to be repaired.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ]
-];
+$error = '';
 
-$requestId = isset($_GET['request_id']) && is_string($_GET['request_id']) ? trim($_GET['request_id']) : '';
-$request = null;
-foreach ($requests as $requestRecord) {
-    if ($requestRecord['request_id'] === $requestId) {
-        $request = $requestRecord;
-        break;
-    }
-}
+$requestId = cleanId($_GET['request_id'] ?? ($_POST['request_id'] ?? 0));
+$stmt = $pdo->prepare(
+    "SELECT m.*, u.unit_number, p.property_name
+     FROM maintenance_requests m
+     JOIN units u ON u.unit_id = m.unit_id
+     JOIN properties p ON p.property_id = u.property_id
+     WHERE m.request_id = ?"
+);
+$stmt->execute([$requestId]);
+$request = $stmt->fetch();
 
-if ($request === null) {
+if (!$request) {
     http_response_code(404);
-    exit('Maintenance request not found.');
+    exit('Request not found.');
 }
 
-$submittedDate = DateTimeImmutable::createFromFormat('!m/d/Y', $request['submitdate']);
-$dateSubmittedValue = $submittedDate ? $submittedDate->format('Y-m-d') : '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifyCsrfToken($_POST);
+    $form = [
+        'issue' => cleanText($_POST['issue'] ?? '', 80),
+        'description' => cleanText($_POST['description'] ?? '', 1000),
+        'status' => cleanChoice($_POST['status'] ?? '', ['Pending', 'In progress', 'Completed'], ''),
+    ];
+
+    if ($form['issue'] === '') {
+        $error = 'A short issue summary is required.';
+    } elseif ($form['status'] === '') {
+        $error = 'Choose a valid status.';
+    } else {
+        $completedDate = $form['status'] === 'Completed'
+            ? ($request['completed_date'] ?: date('Y-m-d'))
+            : null;
+        $stmt = $pdo->prepare('UPDATE maintenance_requests SET issue = ?, description = ?, status = ?, completed_date = ? WHERE request_id = ?');
+        $stmt->execute([$form['issue'], $form['description'], $form['status'], $completedDate, $requestId]);
+        header('Location: ' . BASE_URL . '/maintenance/maintenance.php?saved=1', true, 303);
+        exit;
+    }
+    $request = array_merge($request, $form);
+}
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -73,52 +57,27 @@ require_once __DIR__ . '/../includes/header.php';
 
     <main class="content">
       <div class="page-head">
-        <h1 class="page-title"><a href="<?= BASE_URL ?>/maintenance/maintenance.php" class="back" aria-label="Back to maintenance requests"><i class="fa-solid fa-arrow-left"></i></a> Edit Request <?php echo htmlspecialchars($request['request_id'], ENT_QUOTES, 'UTF-8'); ?></h1>
+        <h1 class="page-title"><a href="<?= BASE_URL ?>/maintenance/maintenance.php" class="back" aria-label="Back to requests"><i class="fa-solid fa-arrow-left"></i></a> Edit Request REQ-<?= str_pad((string) $requestId, 3, '0', STR_PAD_LEFT) ?></h1>
       </div>
 
-      <form class="form-card" action="<?= BASE_URL ?>/maintenance/maintenance.php" method="post">
+      <?php if ($error) { ?><div class="alert alert-danger"><?= escapeHtml($error) ?></div><?php } ?>
+
+      <form class="form-card" action="<?= BASE_URL ?>/maintenance/edit-maintenance.php?request_id=<?= $requestId ?>" method="post">
+        <?= csrfField() ?>
+        <input type="hidden" name="request_id" value="<?= $requestId ?>">
         <div class="form-grid">
-          <input type="hidden" name="request_id" value="<?php echo htmlspecialchars($request['request_id'], ENT_QUOTES, 'UTF-8'); ?>">
-          <div class="field">
-            <label for="unit">Unit *</label>
-            <input type="text" id="unit" name="unit" value="<?php echo htmlspecialchars($request['unit'], ENT_QUOTES, 'UTF-8'); ?>" required>
-          </div>
-          <div class="field">
-            <label for="issue">Issue / Category *</label>
-            <input type="text" id="issue" name="issue" maxlength="30" value="<?php echo htmlspecialchars($request['issue'], ENT_QUOTES, 'UTF-8'); ?>" required>
-          </div>
+          <div class="field"><label>Unit</label><input type="text" value="<?= escapeHtml($request['property_name'] . ' #' . $request['unit_number']) ?>" disabled></div>
+          <div class="field"><label>Submitted</label><input type="text" value="<?= escapeHtml($request['submit_date']) ?>" disabled></div>
+          <div class="field"><label for="issue">Issue *</label><input type="text" id="issue" name="issue" maxlength="80" value="<?= escapeHtml($request['issue']) ?>" required></div>
           <div class="field">
             <label for="status">Status *</label>
             <select id="status" name="status" required>
               <?php foreach (['Pending', 'In progress', 'Completed'] as $statusOption) { ?>
-                <option value="<?php echo $statusOption; ?>"<?php echo strcasecmp($request['status'], $statusOption) === 0 ? ' selected' : ''; ?>><?php echo $statusOption; ?></option>
+                <option value="<?= $statusOption ?>"<?= $request['status'] === $statusOption ? ' selected' : '' ?>><?= $statusOption ?></option>
               <?php } ?>
             </select>
           </div>
-          <div class="field full">
-            <label for="description">Description *</label>
-            <textarea
-                id="description"
-                name="description"
-                rows="4"
-                maxlength="120"
-                required
-            ><?php echo htmlspecialchars($request['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
-          </div>
-          <div class="field">
-            <label for="date_submitted">Date Submitted</label>
-            <input
-                type="date"
-                id="date_submitted"
-                name="date_submitted"
-                value="<?php echo htmlspecialchars($dateSubmittedValue, ENT_QUOTES, 'UTF-8'); ?>"
-                required
-            >
-          </div>
-          <div class="field">
-            <label for="assigned_to">Assigned to (optional)</label>
-            <input type="text" id="assigned_to" name="assigned_to" value="<?php echo htmlspecialchars($request['assigned_to'], ENT_QUOTES, 'UTF-8'); ?>">
-          </div>
+          <div class="field full"><label for="description">Description</label><textarea id="description" name="description" rows="4"><?= escapeHtml($request['description'] ?? '') ?></textarea></div>
         </div>
         <div class="form-buttons">
           <a href="<?= BASE_URL ?>/maintenance/maintenance.php" class="btn btn-secondary">Cancel</a>

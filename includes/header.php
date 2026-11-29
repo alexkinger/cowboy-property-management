@@ -32,6 +32,10 @@ $showSiteHeader = $showSiteHeader ?? true;
 <?php if ($showSiteHeader): ?>
   <header class="site-header">
     <div class="brand" href="<?= BASE_URL ?>/"><i class="fa-solid fa-house-chimney"></i> Cowboy Property Management</div>
-    <a href="#" class="user<?= !empty($userUnderlined) ? ' underlined' : '' ?>">Admin</a>
+    <?php if (!empty($_SESSION['display_name'])): ?>
+      <a href="<?= BASE_URL ?>/user/profile.php" class="user"><?=
+        htmlspecialchars($_SESSION['display_name'] . ' (' . ($_SESSION['role'] ?? '') . ')', ENT_QUOTES, 'UTF-8')
+      ?></a>
+    <?php endif; ?>
   </header>
 <?php endif; ?>

@@ -1,67 +1,35 @@
 <?php
-$pageTitle = 'Maintenance Request Details';
+require_once __DIR__ . '/../db/db.php';
+require_once __DIR__ . '/../security/auth.php';
+
+$pdo = openDatabase();
+$user = requireLogin($pdo);
+// Admins can view any request; renters only their own.
+
+$pageTitle = 'Request Details';
 $activePage = 'maintenance';
 
-$requests = [
-    [
-        'request_id' => 'REQ-001',
-        'unit' => '101',
-        'issue' => 'Leaking Faucet',
-        'status' => 'Pending',
-        'description' => 'The kitchen faucet is leaking and needs to be repaired.',
-        'submitdate' => '10/18/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-002',
-        'unit' => '204',
-        'issue' => 'AC not cooling',
-        'status' => 'In progress',
-        'description' => 'The air conditioning unit is not cooling effectively.',
-        'submitdate' => '10/24/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-003',
-        'unit' => '305',
-        'issue' => 'Broken Window',
-        'status' => 'Completed',
-        'description' => 'The window in the living room is broken and needs to be replaced.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-004',
-        'unit' => '406',
-        'issue' => 'Dishwasher not draining',
-        'status' => 'In progress',
-        'description' => 'The dishwasher is not draining properly and needs to be serviced.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ],
-    [
-        'request_id' => 'REQ-005',
-        'unit' => '507',
-        'issue' => 'Electrical Outlet not working',
-        'status' => 'Completed',
-        'description' => 'The electrical outlet in the living room is not working and needs to be repaired.',
-        'submitdate' => '10/27/2026',
-        'assigned_to' => ''
-    ]
-];
+$requestId = cleanId($_GET['request_id'] ?? 0);
+$stmt = $pdo->prepare(
+    "SELECT m.*, u.unit_number, p.property_name,
+            r.first_name || ' ' || r.last_name AS renter_name
+     FROM maintenance_requests m
+     JOIN units u ON u.unit_id = m.unit_id
+     JOIN properties p ON p.property_id = u.property_id
+     LEFT JOIN renters r ON r.renter_id = m.renter_id
+     WHERE m.request_id = ?"
+);
+$stmt->execute([$requestId]);
+$request = $stmt->fetch();
 
-$requestId = isset($_GET['request_id']) && is_string($_GET['request_id']) ? trim($_GET['request_id']) : '';
-$request = null;
-foreach ($requests as $requestRecord) {
-    if ($requestRecord['request_id'] === $requestId) {
-        $request = $requestRecord;
-        break;
-    }
+if (!$request) {
+    http_response_code(404);
+    exit('Request not found.');
 }
 
-if ($request === null) {
-    http_response_code(404);
-    exit('Maintenance request not found.');
+if (!isAdmin($user) && (int) $request['renter_id'] !== sessionRenterId($user)) {
+    header('Location: ' . BASE_URL . '/unauthorized.php', true, 302);
+    exit;
 }
 
 require_once __DIR__ . '/../includes/header.php';
@@ -71,36 +39,38 @@ require_once __DIR__ . '/../includes/header.php';
 
   <main class="content">
     <div class="page-head">
-      <h1 class="page-title">Request <?php echo htmlspecialchars($request['request_id'], ENT_QUOTES, 'UTF-8'); ?></h1>
+      <h1 class="page-title">Request REQ-<?= str_pad((string) $requestId, 3, '0', STR_PAD_LEFT) ?></h1>
     </div>
 
     <dl class="detail-list">
-      <dt>Request ID</dt>
-      <dd><?php echo htmlspecialchars($request['request_id'], ENT_QUOTES, 'UTF-8'); ?></dd>
-
       <dt>Unit</dt>
-      <dd><?php echo htmlspecialchars($request['unit'], ENT_QUOTES, 'UTF-8'); ?></dd>
+      <dd><?= escapeHtml($request['property_name'] . ' #' . $request['unit_number']) ?></dd>
 
-      <dt>Issue / Category</dt>
-      <dd><?php echo htmlspecialchars($request['issue'], ENT_QUOTES, 'UTF-8'); ?></dd>
+      <dt>Submitted By</dt>
+      <dd><?= escapeHtml($request['renter_name'] ?? 'Staff') ?></dd>
 
-      <dt>Request details</dt>
-      <dd><?php echo htmlspecialchars($request['description'], ENT_QUOTES, 'UTF-8'); ?></dd>
+      <dt>Issue</dt>
+      <dd><?= escapeHtml($request['issue']) ?></dd>
 
-      <dt>Date submitted</dt>
-      <dd><?php echo htmlspecialchars($request['submitdate'], ENT_QUOTES, 'UTF-8'); ?></dd>
-
-      <dt>Assigned to</dt>
-      <dd><?php echo $request['assigned_to'] !== '' ? htmlspecialchars($request['assigned_to'], ENT_QUOTES, 'UTF-8') : 'Unassigned'; ?></dd>
+      <dt>Description</dt>
+      <dd><?= escapeHtml($request['description'] ?? '') ?></dd>
 
       <dt>Status</dt>
-      <dd><?php echo htmlspecialchars($request['status'], ENT_QUOTES, 'UTF-8'); ?></dd>
+      <dd><?= escapeHtml($request['status']) ?></dd>
+
+      <dt>Date Submitted</dt>
+      <dd><?= escapeHtml($request['submit_date']) ?></dd>
+
+      <dt>Date Completed</dt>
+      <dd><?= $request['completed_date'] ? escapeHtml($request['completed_date']) : '-' ?></dd>
     </dl>
 
     <div class="detail-actions">
-      <a class="btn btn-primary" href="<?= BASE_URL ?>/maintenance/edit-maintenance.php?request_id=<?php echo rawurlencode($request['request_id']); ?>">Edit</a>
-      <a class="btn btn-danger" href="<?= BASE_URL ?>/maintenance/delete-maintenance.php?request_id=<?php echo rawurlencode($request['request_id']); ?>">Delete</a>
-      <a class="btn btn-secondary" href="<?= BASE_URL ?>/maintenance/maintenance.php">Back to maintenance requests</a>
+      <?php if (isAdmin($user)) { ?>
+        <a class="btn btn-primary" href="<?= BASE_URL ?>/maintenance/edit-maintenance.php?request_id=<?= $requestId ?>">Edit</a>
+        <a class="btn btn-danger" href="<?= BASE_URL ?>/maintenance/delete-maintenance.php?request_id=<?= $requestId ?>">Delete</a>
+      <?php } ?>
+      <a class="btn btn-secondary" href="<?= BASE_URL ?>/maintenance/maintenance.php">Back to requests</a>
     </div>
   </main>
 </div>

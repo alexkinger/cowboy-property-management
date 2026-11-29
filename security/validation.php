@@ -1,0 +1,80 @@
+<?php
+/**
+ * Shared output-escaping and input-sanitization helpers.
+ * All user input is read through these before it reaches SQL (via prepared
+ * statements) and all output is escaped before it reaches HTML.
+ */
+
+// BASE_URL = web path of the project root ('' under `php -S`, '/folder' under XAMPP).
+if (!defined('BASE_URL')) {
+    $docRoot  = str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $projRoot = str_replace('\\', '/', (string) realpath(__DIR__ . '/..'));
+    define('BASE_URL', ($docRoot !== '' && strpos($projRoot, $docRoot) === 0)
+        ? substr($projRoot, strlen($docRoot))
+        : '');
+}
+
+function escapeHtml($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+/** Trimmed plain text, capped at a max length. */
+function cleanText($value, $maxLength = 255)
+{
+    $text = trim((string) $value);
+    return mb_substr($text, 0, $maxLength);
+}
+
+/** Positive integer from user input, or 0 when invalid. */
+function cleanId($value)
+{
+    return max(0, (int) $value);
+}
+
+/** Non-negative money amount, or null when invalid. */
+function cleanMoney($value)
+{
+    if (!is_numeric($value) || (float) $value < 0) {
+        return null;
+    }
+    return round((float) $value, 2);
+}
+
+/** YYYY-MM-DD date string, or '' when invalid. */
+function cleanDate($value)
+{
+    $value = trim((string) $value);
+    $dt = DateTime::createFromFormat('Y-m-d', $value);
+    return ($dt && $dt->format('Y-m-d') === $value) ? $value : '';
+}
+
+/** YYYY-MM period string, or '' when invalid. */
+function cleanPeriod($value)
+{
+    $value = trim((string) $value);
+    return preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value) ? $value : '';
+}
+
+/** Returns $value when it is in the allowed list, otherwise $default. */
+function cleanChoice($value, array $allowed, $default = '')
+{
+    $value = trim((string) $value);
+    return in_array($value, $allowed, true) ? $value : $default;
+}
+
+function validatePasswordStrength($password)
+{
+    if (strlen((string) $password) < 8) {
+        return 'Password must be at least 8 characters.';
+    }
+    return '';
+}
+
+function validateUsername($username)
+{
+    if (!preg_match('/^[a-z0-9_.-]{3,30}$/', (string) $username)) {
+        return 'Username must be 3-30 characters: lowercase letters, numbers, dot, dash, underscore.';
+    }
+    return '';
+}

@@ -14,3 +14,8 @@ Reason for AI usage: Spent too long troubleshooting an issue, it helped to make 
 Prompt: Fix unit-details and request details to fit this attached request-details format, but make it fit the data already in here. Add some css in for it that matches the rest of page css
 How modified/rejected/reviewed: Reviewed the updates, it was missing a few fields that I needed to add. 
 Reason for AI usage: To save time on design and fix the updates to the page I had made. The table was generating, but not properly and the CSS was bad.
+
+4. Model used: Claude (Cursor agent)
+Prompt: Convert the midterm static pages into the final dynamic application: SQLite database with schema and seed data, PDO prepared statements, login with password_verify and sessions, CSRF tokens, Admin/Renter roles with an unauthorized page, five CRUD sets (users, units, renters, leases, maintenance), and the payment and reports interactive use cases. Follow the same architecture we used in Lab 7 and keep the existing page design.
+How modified/rejected/reviewed: We specified the architecture (Lab 7 pattern: db/, security/, per-entity folders), the schema, the role rules, and the seed data requirements. Generated pages were reviewed against the rubric and smoke-tested end to end: both test logins, every CRUD operation, renter data scoping, CSRF rejection, idle timeout, and the overdue/collection math were verified against the database by hand.
+Reason for AI usage: To build out the repetitive CRUD pages quickly so the team could focus on testing, documentation, and the presentation.
