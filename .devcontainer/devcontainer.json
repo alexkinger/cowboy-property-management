@@ -1,9 +1,6 @@
 {
   "name": "Cowboy Property Management (PHP 8.3 + SQLite)",
   "image": "mcr.microsoft.com/devcontainers/php:8.3",
-  "features": {
-    "ghcr.io/devcontainers/features/sqlite:1": {}
-  },
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "PHP dev server", "onAutoForward": "openBrowser" }
