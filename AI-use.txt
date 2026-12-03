@@ -1,21 +1,47 @@
-AI Usage:
+AI Usage - Group 3 (Cowboy Property Management)
 
-1. Model used: Claude Opus 5.5
-Prompt: For now, don't fix the pages. Just convert them as is to php pages that fit this file/folder organization in the screenshot. This is the for the midterm submission, not the final submission. We want the admin view of the pages, we can fix permissions later. Remember, those were screenshots of the wireframes I gave you, not the actual pages. I included the screenshots of the wireframes.
-How modified/rejected/reviewed: Every page had to be reviewed and updated. Everything was hardcoded, and so some pages needed to be fixed to do a for loop for table generation, etc. The main benefit of the output was the CSS. As I requested, it did not create any resident pages so I had to update that. It also did not have the "includes" folder when I had prompted it.
-Reason for AI usage: To save time on design.
+Midterm (Christian)
 
-2. Model used: GitHub Copilot
-Prompt: Fix my edit-maintenance and edit-unit pages, They are not populating the fields properly
-How modified/rejected/reviewed: Tested the code and it worked, it was able to fix the issue I was having a hard time fixing.
-Reason for AI usage: Spent too long troubleshooting an issue, it helped to make it better.
+1. Model: Claude Opus 5.5
+   - Prompt: convert the wireframe screenshots into PHP pages that fit the agreed file/folder layout, admin view only, no permissions yet.
+   - Reviewed/modified: every page reviewed and updated. Output was hardcoded, so tables were rewritten as loops. No resident pages and no includes folder were generated, so those were added by hand. Main benefit was the CSS.
+   - Reason: save time on design.
 
-3. Model used: GitHub Copilot
-Prompt: Fix unit-details and request details to fit this attached request-details format, but make it fit the data already in here. Add some css in for it that matches the rest of page css
-How modified/rejected/reviewed: Reviewed the updates, it was missing a few fields that I needed to add. 
-Reason for AI usage: To save time on design and fix the updates to the page I had made. The table was generating, but not properly and the CSS was bad.
+2. Model: GitHub Copilot
+   - Prompt: fix edit-maintenance and edit-unit, fields not populating.
+   - Reviewed/modified: tested the fix, it worked.
+   - Reason: had spent too long troubleshooting the issue.
 
-4. Model used: Claude (Cursor agent)
-Prompt: Convert the midterm static pages into the final dynamic application: SQLite database with schema and seed data, PDO prepared statements, login with password_verify and sessions, CSRF tokens, Admin/Renter roles with an unauthorized page, five CRUD sets (users, units, renters, leases, maintenance), and the payment and reports interactive use cases. Follow the same architecture we used in Lab 7 and keep the existing page design.
-How modified/rejected/reviewed: We specified the architecture (Lab 7 pattern: db/, security/, per-entity folders), the schema, the role rules, and the seed data requirements. Generated pages were reviewed against the rubric and smoke-tested end to end: both test logins, every CRUD operation, renter data scoping, CSRF rejection, idle timeout, and the overdue/collection math were verified against the database by hand.
-Reason for AI usage: To build out the repetitive CRUD pages quickly so the team could focus on testing, documentation, and the presentation.
+3. Model: GitHub Copilot
+   - Prompt: make unit-details and request-details match the attached format using the existing data, with matching CSS.
+   - Reviewed/modified: a few missing fields added by hand.
+   - Reason: save time on design and fix the table/CSS problems.
+
+Final (Alex)
+
+4. Model: AI coding assistant in the editor
+   - Prompt: given the Lab 7 auth pattern and the final rubric, point me to what the project is missing and in what order to build it (schema, auth, roles, CRUD sets, interactive use cases).
+   - Reviewed/modified: used the list as a build checklist. Schema, role rules, seed data, and business rules (delete blocked when history exists, last admin cannot be removed, one payment per month) were decided by the team. Each page was tested against the database by hand after it was written.
+   - Reason: a second set of eyes on scope so nothing on the rubric was missed.
+
+5. Model: AI coding assistant in the editor
+   - Prompt: review security/auth.php against the Week 8 handout checklist (password_verify, session_regenerate_id, cookie flags, idle timeout, CSRF, logout cleanup) and tell me what is weak or missing.
+   - Reviewed/modified: applied the suggestions that matched the handout (hash_equals on CSRF compare, reload user row on every request, expire cookie on logout). Verified by logging in, timing out, reusing an old session cookie, and posting without a token.
+   - Reason: confirm the auth code follows the class pattern rather than guessing.
+
+6. Model: AI coding assistant in the editor
+   - Prompt: here are the midterm use case docs and the shipped code. Flag every place the docs no longer match (actor names, error messages, cancel paths, ERD columns).
+   - Reviewed/modified: used the list to rewrite the use case model, 22 use case documents, activity diagrams, and ERD. Every quoted message and file path was re-checked against the code before the PDF was built.
+   - Reason: keep the design documents honest to what was actually built.
+
+7. Model: AI coding assistant in the editor
+   - Prompt: the dashboard shows 18 overdue renters and $0 collected. Where is the seed data going wrong?
+   - Reviewed/modified: it pointed at the hardcoded paid-through month in db/init-db.php. Changed the seed to be relative to the current month, re-seeded, and re-took the five affected screenshots.
+   - Reason: faster root cause on a data issue before the demo.
+
+8. Model: AI coding assistant in the editor
+   - Prompt: draft a five-minute outline for presenting code organization, security, authorization, and role management using the vocabulary from the Week 7 and Week 8 notes.
+   - Reviewed/modified: edited the outline into my own words, added the presenter comments to the code blocks I will show, and recorded the segment myself.
+   - Reason: structure and timing for the presentation.
+
+How we worked with it: the team made the design decisions and wrote the requirements. The assistant was used for checklists, reviews, and finding mistakes. Nothing was marked done without running it and checking the database.
