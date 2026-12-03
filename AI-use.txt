@@ -19,27 +19,27 @@ Midterm (Christian)
 
 Final (Alex)
 
-4. Model: AI coding assistant in the editor
+4. Model: Claude Opus 5.5
    - Prompt: given the Lab 7 auth pattern and the final rubric, point me to what the project is missing and in what order to build it (schema, auth, roles, CRUD sets, interactive use cases).
    - Reviewed/modified: used the list as a build checklist. Schema, role rules, seed data, and business rules (delete blocked when history exists, last admin cannot be removed, one payment per month) were decided by the team. Each page was tested against the database by hand after it was written.
    - Reason: a second set of eyes on scope so nothing on the rubric was missed.
 
-5. Model: AI coding assistant in the editor
+5. Model: Claude Opus 5.5
    - Prompt: review security/auth.php against the Week 8 handout checklist (password_verify, session_regenerate_id, cookie flags, idle timeout, CSRF, logout cleanup) and tell me what is weak or missing.
    - Reviewed/modified: applied the suggestions that matched the handout (hash_equals on CSRF compare, reload user row on every request, expire cookie on logout). Verified by logging in, timing out, reusing an old session cookie, and posting without a token.
    - Reason: confirm the auth code follows the class pattern rather than guessing.
 
-6. Model: AI coding assistant in the editor
+6. Model: Claude Opus 5.5
    - Prompt: here are the midterm use case docs and the shipped code. Flag every place the docs no longer match (actor names, error messages, cancel paths, ERD columns).
    - Reviewed/modified: used the list to rewrite the use case model, 22 use case documents, activity diagrams, and ERD. Every quoted message and file path was re-checked against the code before the PDF was built.
    - Reason: keep the design documents honest to what was actually built.
 
-7. Model: AI coding assistant in the editor
+7. Model: Claude Opus 5.5
    - Prompt: the dashboard shows 18 overdue renters and $0 collected. Where is the seed data going wrong?
    - Reviewed/modified: it pointed at the hardcoded paid-through month in db/init-db.php. Changed the seed to be relative to the current month, re-seeded, and re-took the five affected screenshots.
    - Reason: faster root cause on a data issue before the demo.
 
-8. Model: AI coding assistant in the editor
+8. Model: Claude Opus 5.5
    - Prompt: draft a five-minute outline for presenting code organization, security, authorization, and role management using the vocabulary from the Week 7 and Week 8 notes.
    - Reviewed/modified: edited the outline into my own words, added the presenter comments to the code blocks I will show, and recorded the segment myself.
    - Reason: structure and timing for the presentation.
