@@ -17,6 +17,9 @@ if (!empty($_GET['inactive'])) {
     $message = 'This account is inactive or no longer available.';
 }
 
+// LOGIN (authentication). Order: CSRF check -> authenticateUser
+// (prepared SELECT + password_verify) -> establishSession (fresh session id)
+// -> 303 redirect to the dashboard. Failure shows one generic message.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrfToken($_POST);
     try {

@@ -3,8 +3,9 @@ require_once __DIR__ . '/../db/db.php';
 require_once __DIR__ . '/../security/auth.php';
 
 $pdo = openDatabase();
-$user = requireLogin($pdo);
-requireRole($user, ['Admin']);
+// Two lines protect every admin page. Authenticate first, then authorize.
+$user = requireLogin($pdo);          // session guard (check session)
+requireRole($user, ['Admin']);       // role check -> unauthorized.php if not Admin
 
 $pageTitle = 'Unit Management';
 $activePage = 'units';

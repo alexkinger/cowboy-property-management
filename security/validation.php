@@ -1,8 +1,13 @@
 <?php
 /**
+ * DEFENSE IN DEPTH: server-side validation and output encoding.
  * Shared output-escaping and input-sanitization helpers.
  * All user input is read through these before it reaches SQL (via prepared
  * statements) and all output is escaped before it reaches HTML.
+ *   - prepared statements protect the database boundary
+ *   - escapeHtml (htmlspecialchars, ENT_QUOTES) protects the HTML boundary
+ *   - cleanText / cleanId / cleanMoney / cleanDate / cleanChoice validate
+ *     every field on the server before any SQL runs
  */
 
 // BASE_URL = web path of the project root ('' under `php -S`, '/folder' under XAMPP).

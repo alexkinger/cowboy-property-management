@@ -2,6 +2,8 @@
 // Role-aware sidebar. Pages set $activePage to: 'dashboard', 'units', 'renters',
 // 'leases', 'maintenance', 'payments', 'reports', 'users' or 'profile'.
 // Admins see management links; Renters see only their own pages.
+// ROLE-AWARE NAV is for usability only. The real gate is requireRole /
+// the ownership check on each page. Hiding a link is not a security boundary.
 $activePage = $activePage ?? '';
 $navClass = static fn(string $key): string => $activePage === $key ? ' class="active"' : '';
 $navRole = $_SESSION['role'] ?? '';

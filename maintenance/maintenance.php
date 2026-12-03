@@ -21,6 +21,9 @@ $sql = "SELECT m.request_id, m.issue, m.status, m.submit_date,
         LEFT JOIN renters r ON r.renter_id = m.renter_id
         WHERE 1=1";
 $args = [];
+// OWNERSHIP CHECK in the SQL. This page is shared by both roles, so the
+// authorization is a data filter: renters get "AND m.renter_id = ?" with the
+// renter id from the session. The browser does not decide identity.
 if (!isAdmin($user)) {
     $sql .= ' AND m.renter_id = ?';
     $args[] = sessionRenterId($user);

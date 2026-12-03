@@ -8,6 +8,9 @@
 
 require_once __DIR__ . '/validation.php';
 
+// SESSION SETUP. Cookie options are set before session_start:
+// httponly (no JavaScript access), samesite Lax, secure under HTTPS.
+// The cookie carries only the session id; the server holds the trusted data.
 function startSecureSession()
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -38,6 +41,9 @@ function csrfField()
     return '<input type="hidden" name="csrf_token" value="' . escapeHtml(csrfToken()) . '">';
 }
 
+// CSRF CHECK. Every state-changing form carries a hidden token from the
+// session. Compared with hash_equals (constant time). Fail = 403 before
+// anything is written.
 function verifyCsrfToken($source)
 {
     startSecureSession();
@@ -49,7 +55,12 @@ function verifyCsrfToken($source)
     }
 }
 
-/** Verify username + password against the users table. Returns the user row. */
+// AUTHENTICATION ("who is this user"). Week 8 login checks in order:
+//   1. prepared SELECT by username (trimmed, lowercased)
+//   2. account must be Active
+//   3. password_verify against the stored password_hash (never plaintext,
+//      PHP manages the salt, password never goes into SQL)
+//   4. one generic failure message so we do not reveal which accounts exist
 function authenticateUser($pdo, $username, $password)
 {
     $stmt = $pdo->prepare('SELECT * FROM users WHERE username = ?');
@@ -61,7 +72,10 @@ function authenticateUser($pdo, $username, $password)
     return $user;
 }
 
-/** Fill the session after a successful login. */
+// FRESH SESSION after a successful login.
+// session_regenerate_id(true) = session fixation control.
+// Then store a minimal trusted identity (id, name, role, renter id,
+// last_activity), not the whole user row.
 function establishSession($user)
 {
     startSecureSession();
@@ -74,6 +88,10 @@ function establishSession($user)
     csrfToken();
 }
 
+// LOGOUT = complete cleanup, all three steps:
+//   1. clear $_SESSION   2. expire the cookie   3. session_destroy()
+// Destroying only the server session is incomplete if the browser still
+// holds the cookie.
 function logoutSession()
 {
     startSecureSession();
@@ -85,10 +103,14 @@ function logoutSession()
     session_destroy();
 }
 
-/**
- * Check the session on every protected page: logged in, not idle-expired,
- * and the account still active. Returns the fresh user row.
- */
+// SESSION GUARD (check session). Every protected page calls this before any
+// HTML output. Four checks:
+//   1. no user_id in session        -> redirect to login
+//   2. idle > 1200 s (20 minutes)    -> logout, login.php?expired=1
+//   3. reload user from DB; missing or Inactive -> logout, login.php?inactive=1
+//   4. refresh last_activity and return the fresh user row
+// Role is re-read from the database on every request, never trusted from
+// the browser.
 function requireLogin($pdo)
 {
     startSecureSession();
@@ -124,7 +146,10 @@ function requireLogin($pdo)
     return $user;
 }
 
-/** Send the user to the unauthorized page when their role is not allowed. */
+// AUTHORIZATION ("may this user perform this action"). Authenticate first,
+// then authorize. Two roles: Admin and Renter. Admin-only pages call
+// requireRole($user, ['Admin']); any other role lands on unauthorized.php.
+// The check is on the page itself: hiding a nav link is not a security boundary.
 function requireRole($user, $allowedRoles)
 {
     if (!in_array($user['role'], $allowedRoles, true)) {
@@ -138,7 +163,10 @@ function isAdmin($user)
     return $user['role'] === 'Admin';
 }
 
-/** renter_id the logged-in renter is allowed to see; null for admins. */
+// OWNERSHIP CHECK helper. Role alone is not enough for record-level access.
+// Shared pages (maintenance, payments) add "AND renter_id = ?" to the SQL
+// with this value so a renter only ever sees their own records.
+// Returns null for admins (no filter).
 function sessionRenterId($user)
 {
     return $user['renter_id'] !== null ? (int) $user['renter_id'] : null;
