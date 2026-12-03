@@ -27,7 +27,7 @@
 |---|---|---|
 | 2a | Session is missing or expired | Redirect to Login |
 | 2b | Logged-in user is a Renter | Redirect to the Not Authorized page (a renter sees their own lease on My Lease & Payments instead, UC-21) |
-| 4a | No leases match the filters | Show "No leases found" row |
+| 4a | No leases match the filters | Show "No leases match your search." row |
 | 6a | Lease id in the URL does not exist | Show "Lease not found" (404) |
 
 ## Activity diagram

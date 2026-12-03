@@ -26,7 +26,7 @@
 | Branch | Condition | System response |
 |---|---|---|
 | 2a | No units exist | Show an empty list message and the **+ Add Unit** button |
-| 3a | Search has no matches | Show "No units match" |
+| 3a | Search has no matches | Show "No units match your search." row |
 | 1a | Logged-in user is a Renter | Redirect to the Not Authorized page |
 | 5a | Unit id in the URL does not exist | Show "Unit not found" (404) |
 

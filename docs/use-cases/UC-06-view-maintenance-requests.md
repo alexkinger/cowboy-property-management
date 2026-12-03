@@ -26,7 +26,7 @@
 | Branch | Condition | System response |
 |---|---|---|
 | 2a | No requests exist for this actor | Show an empty list message and the **+ New Request** button |
-| 3a | Search or filter has no matches | Show "No requests match" |
+| 3a | Search or filter has no matches | Show "No requests found." row |
 | 5a | Request id in the URL does not exist | Show "Request not found" (404) |
 | 5b | Renter opens a request that is not theirs (BR-05) | Redirect to the Not Authorized page |
 

@@ -26,7 +26,7 @@
 |---|---|---|
 | 2a | Renter id in the URL does not exist | Show "Renter not found" (404) |
 | 2b | Renter has lease, request, or login history | Confirmation page explains this and disables the delete button |
-| 3a | Property Manager selects **Cancel** | Return to the Renters list with no change |
+| 3a | Property Manager selects **Cancel** | Return to renter details with no change |
 | 4a | History exists (BR-12) | Show "This renter has lease, maintenance, or login records and cannot be deleted. Set their status to Former instead." |
 
 ## Activity diagram
@@ -39,7 +39,7 @@ flowchart TD
     end
     subgraph SYS["System"]
         C[Display confirmation with renter details]
-        E[Return to Renters list]
+        E[Return to renter details]
         F{Lease, request, or login history?}
         G[Show set status to Former message]
         H[Delete renter row]

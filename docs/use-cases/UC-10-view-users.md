@@ -26,7 +26,7 @@
 |---|---|---|
 | 2a | Session is missing or expired | Redirect to Login |
 | 2b | Logged-in user is a Renter | Redirect to the Not Authorized page |
-| 5a | No accounts match the filters | Show "No users found" row |
+| 5a | No accounts match the filters | Show "No users match your search." row |
 
 ## Activity diagram
 

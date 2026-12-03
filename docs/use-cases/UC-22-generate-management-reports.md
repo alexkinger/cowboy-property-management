@@ -31,8 +31,8 @@ Entities connected: PROPERTY, UNIT, LEASE, PAYMENT, RENTER, MAINTENANCE_REQUEST.
 | 1a | Session missing or expired | Redirect to Login |
 | 1b | Logged-in user is a Renter | Dashboard shows the renter's own lease balance and requests instead; **Reports** is not in the sidebar and opening it directly shows Not Authorized |
 | 4a | Month value is not a valid YYYY-MM | Ignore it and use the current month |
-| 6a | No renter is behind | Show "No overdue renters" row |
-| 7a | No open requests | Show "No open requests" row |
+| 6a | No renter is behind | Show "No renters are overdue. Nice." row |
+| 7a | No open requests | Show "No open maintenance requests." row |
 
 ## Activity diagram
 

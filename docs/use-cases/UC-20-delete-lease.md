@@ -26,7 +26,7 @@
 |---|---|---|
 | 2a | Lease id in the URL does not exist | Show "Lease not found" (404) |
 | 2b | Lease has payment history | Confirmation page explains this and disables the delete button |
-| 3a | Property Manager selects **Cancel** | Return to the Leases list with no change |
+| 3a | Property Manager selects **Cancel** | Return to lease details with no change |
 | 4a | Payments exist (BR-14) | Show "This lease has payment history and cannot be deleted. Set its status to Ended instead." |
 | 5a | Any statement fails | Roll back and show "Unable to delete the lease right now" |
 
@@ -40,7 +40,7 @@ flowchart TD
     end
     subgraph SYS["System"]
         C[Display confirmation with lease details and payment count]
-        E[Return to Leases list]
+        E[Return to lease details]
         F{Payments on file?}
         G[Show end the lease instead message]
         H[Delete lease and re-vacate unit]

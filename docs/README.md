@@ -35,4 +35,4 @@ The Figma wireframes were drawn before any code existed and were the design inpu
 
 ## Tools
 
-Wireframes were drawn in Figma. The use case model, activity diagrams, and ERD are written in Mermaid so they render directly on GitHub and stay in version control next to the code; PNG exports are in `diagrams/` for the Canvas zip and the PDF. Screens were captured from the running application (PHP 8.3 built-in server, SQLite) at 1280 x 900.
+Wireframes were drawn in Figma. The use case model, activity diagrams, and ERD are written in Mermaid so they render directly on GitHub and stay in version control next to the code; PNG exports are in `diagrams/` for the Canvas zip and the PDF. Screens were captured from the running application (PHP built-in server, SQLite) at 1280 x 900.
