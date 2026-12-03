@@ -6,9 +6,9 @@
 |---|---|
 | Name | Update Rental Unit |
 | Goal | Correct or change a unit's details (rent, status, bedrooms, notes) so records stay accurate |
-| Primary actor | Property Manager |
+| Primary actor | Property Manager (Admin role) |
 | Trigger | Property Manager selects the pencil icon on the unit list or **Edit** on unit details |
-| Precondition | Property Manager is logged in; the unit exists |
+| Precondition | Property Manager is logged in with the Admin role; the unit exists |
 | Success outcome | The changes are saved and the unit list reflects them |
 | Failure outcome | The form remains visible with the entered values and specific correction messages |
 
@@ -18,18 +18,19 @@
 2. System displays the Edit Unit form prepopulated with the current values.
 3. Property Manager changes one or more fields.
 4. Property Manager selects **Save Unit**.
-5. System validates the submitted values.
-6. System saves the changes and returns to the unit list.
+5. System verifies the CSRF token and validates the submitted values.
+6. System updates the unit row and returns to the unit list.
 
 ## Alternative flows
 
 | Branch | Condition | System response |
 |---|---|---|
-| 2a | Unit id in the URL does not exist | Show "Unit not found" with a link back to the list |
-| 5a | Unit number or property is missing | Show a required field message |
-| 5b | Bedrooms, bathrooms, or rent is not a non-negative number | Show a numeric value message |
-| 5c | Status changed to Vacant while an active lease exists | Show a lease conflict message (BR-02) |
-| 5d | Unexpected processing error | Show a safe general message |
+| 2a | Unit id in the URL does not exist | Show "Unit not found" (404) |
+| 5a | Property is not one of the existing properties | Show "Choose a valid property" |
+| 5b | Unit number is missing | Show "Unit number is required" |
+| 5c | Monthly rent is not a positive amount | Show "Enter a valid monthly rent amount" |
+| 5d | Status is not Vacant, Occupied, or Unavailable | Show "Choose a valid status" |
+| 5e | Database error | Show a safe general message |
 | 3a | Property Manager selects **Cancel** | Return to the unit list with no change |
 
 ## Activity diagram
@@ -61,8 +62,9 @@ flowchart TD
 
 ## Notes
 
-The proposal says unit management will "associate residents with their assigned units." In the ERD this happens through LEASE (renter_id, unit_id), not a field on the unit form, so the Resident column on the unit list is read from the active lease. Lease CRUD is a final-project use case.
+The proposal says unit management will "associate residents with their assigned units." In the ERD this happens through LEASE (renter_id, unit_id), not a field on the unit form, so the Current Renter on the unit list is read from the active lease. Unit status is also kept in step with leases automatically: saving an Active lease sets the unit Occupied and ending a lease sets it Vacant (UC-17, UC-19). Unavailable is the manual status for a unit that is off the market.
 
-## Wireframes
+## Wireframes and screens
 
-- `docs/wireframes/04-add-edit-unit.png` (same form as Add, prepopulated)
+- Wireframe: `docs/wireframes/04-add-edit-unit.png` (same form as Add, prepopulated)
+- Final screen: `docs/screens/10-edit-unit.png` (`unit/edit-unit.php`)

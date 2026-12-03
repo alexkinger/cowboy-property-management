@@ -65,7 +65,7 @@ SQLite file `db/cowboy.db` (7 tables: properties, units, renters, users, leases,
 | `payment/` | Payment history + make/record payment |
 | `reports/` | Collection, overdue, and maintenance reports |
 | `css/` | `styles.css` (custom styles over Bootstrap 5.3 CDN) |
-| `docs/` | Use case model, use case documents, activity diagrams, wireframes, ERD |
+| `docs/` | Use case model, 22 use case documents with activity diagrams, Figma wireframes, final screens, ERD, manual test script. Start at `docs/README.md`; single-file version: `docs/Cowboy-Final-Documentation.pdf` |
 
 Root: `index.php` (role-aware dashboard), `login.php`, `logout.php`, `unauthorized.php`.
 
