@@ -22,14 +22,16 @@ Open http://localhost:8000/login.php
 
 All other seeded accounts use password `cowboy2026` (e.g. `jpreston`, `cbradshaw`).
 
-## Security
+## Security, sessions, and authorization
 
-- Passwords hashed with `password_hash()` / verified with `password_verify()`
-- Session check on every page (`requireLogin`), 20-minute idle timeout, `session_regenerate_id` on login
-- Logout destroys the session and expires the cookie
-- Role management on every page via `requireRole` (Admin vs Renter) with an `unauthorized.php` landing page; renters can only see their own lease, payments, and requests
-- All SQL uses PDO prepared statements; all input sanitized (`security/validation.php`); all output escaped with `htmlspecialchars`
-- CSRF token on every form
+The browser can send any request; the server decides whether it is allowed. Every protected action follows the Week 8 pattern: verify the password, create a fresh session, store a minimal trusted identity, reload the current user, check role and ownership, end the session cleanly.
+
+- **Authentication** (`login.php`, `security/auth.php`): prepared SELECT by username, Active status required, `password_verify` against a `password_hash` value, one generic failure message. `session_regenerate_id(true)` after login (session fixation control). Session cookie is `httponly` and `samesite=Lax`, `secure` under HTTPS.
+- **Session guard** (`requireLogin`): called before any HTML on every protected page. Redirects to login when there is no session, logs out after 1200 seconds (20 minutes) idle, reloads the user row from the database on every request and logs out Inactive accounts, refreshes `last_activity`.
+- **Authorization** (`requireRole`): two roles, Admin and Renter. Admin-only pages call `requireRole($user, ['Admin'])` and send other roles to `unauthorized.php`. Shared pages (maintenance, payments) apply an ownership check in the SQL (`WHERE renter_id = ?` from the session) so a renter sees only their own lease, payments, and requests. Hiding a nav link is not a security boundary; the check lives on the page.
+- **Logout** (`logout.php`): clears `$_SESSION`, expires the cookie, `session_destroy()`, redirects to login.
+- **CSRF**: random token stored in the session, hidden field on every state-changing form, `verifyCsrfToken` with `hash_equals` on POST; failure is a 403 before any write.
+- **Week 7 controls kept**: PDO prepared statements at the database boundary, server-side validation (`security/validation.php`), output encoding with `htmlspecialchars` at the HTML boundary, transactions where one action changes more than one table.
 
 ## CRUD use case sets (5 sets x 4 = 20 use cases)
 
@@ -51,6 +53,8 @@ All other seeded accounts use password `cowboy2026` (e.g. `jpreston`, `cbradshaw
 SQLite file `db/cowboy.db` (7 tables: properties, units, renters, users, leases, payments, maintenance_requests; ~280 seeded rows). Schema in `db/setup-database.sql`, seed/reset script `db/init-db.php`.
 
 ## Folders
+
+Three-tier layout from Week 7: the browser (HTML, CSS, Bootstrap) is the presentation tier, PHP with PDO is the application tier, SQLite is the data tier. Each folder has one job (separation of concerns). The final project keeps the Lab 7 layered structure rather than moving to a framework.
 
 | Folder | Contents |
 |---|---|
