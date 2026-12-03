@@ -135,16 +135,20 @@ foreach ($leases as $l) {
 
 // ------------------------------------------------------------------ payments
 // Every active lease gets monthly payments from its start month up to its
-// "paid-through" month. Most renters are current (paid through 2026-11);
-// a few are behind so the overdue report has data. Lease 1 (Peter Jones)
-// is paid through 2026-10 so pjones can demo "make a payment".
+// "paid-through" month. Paid-through months are relative to the month the
+// seed runs so the demo data stays current. Most renters are paid through
+// this month; a few are behind so the overdue report has data. Lease 1
+// (Peter Jones) owes this month so pjones can demo "make a payment".
+$monthsAgo = static function (int $n): string {
+    return (new DateTime('first day of this month'))->modify("-$n months")->format('Y-m');
+};
 $paidThrough = [
-    1  => '2026-10', // Peter Jones: owes November
-    3  => '2026-09', // Carl Bradshaw: 2 months behind
-    7  => '2026-08', // Marcus Lee: 3 months behind
-    11 => '2026-10', // Kevin O'Brien: 1 month behind
+    1  => $monthsAgo(1), // Peter Jones: owes this month
+    3  => $monthsAgo(2), // Carl Bradshaw: 2 months behind
+    7  => $monthsAgo(3), // Marcus Lee: 3 months behind
+    11 => $monthsAgo(1), // Kevin O'Brien: 1 month behind
 ];
-$defaultPaidThrough = '2026-11';
+$defaultPaidThrough = $monthsAgo(0);
 $methods = ['Online', 'Online', 'Check', 'Online', 'Cash'];
 
 $insPayment = $pdo->prepare('INSERT INTO payments(lease_id, period, payment_date, amount, method, recorded_by) VALUES (?,?,?,?,?,NULL)');

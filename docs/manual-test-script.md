@@ -66,11 +66,11 @@ open the forwarded port). Reset data anytime: stop the server, `php db/init-db.p
 
 ## 8. Interactive 1: Rent payments
 
-- [ ] As `pjones`: dashboard + My Lease & Payments show Balance Due $1,150 for 2026-11 (seeded)
+- [ ] As `pjones`: dashboard + My Lease & Payments show Balance Due $1,150 for the current month (seeded relative to the month `init-db.php` ran)
 - [ ] Make a Payment: only unpaid months offered, amount must equal rent; submit -> balance clears,
       payment in history, admin Payments page + reports update
 - [ ] Paying the same month twice -> rejected
-- [ ] As `bsmith`: Record Payment on any active lease (try overdue Carl Bradshaw / Marcus Lee)
+- [ ] As `bsmith`: Record Payment on any active lease (try overdue Kevin O'Brien / Marcus Lee)
 
 ## 9. Interactive 2: Reports + KPI dashboard (admin)
 
