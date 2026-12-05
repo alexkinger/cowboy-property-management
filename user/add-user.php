@@ -35,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $msg;
     } elseif ($form['full_name'] === '') {
         $error = 'Full name is required.';
-    } elseif (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $error = 'A valid email address is required.';
+    } elseif ($msg = validateEmail($form['email'])) {
+        $error = $msg;
     } elseif ($msg = validatePasswordStrength($password)) {
         $error = $msg;
     } elseif ($password !== $confirm) {

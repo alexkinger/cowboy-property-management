@@ -29,8 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($fullName === '') {
             $error = 'Full name is required.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = 'A valid email address is required.';
+        } elseif ($msg = validateEmail($email)) {
+            $error = $msg;
         } else {
             $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE email = ? AND user_id <> ?');
             $stmt->execute([$email, (int) $user['user_id']]);

@@ -50,6 +50,12 @@ input, select, textarea, button { line-height: normal; }
 .btn-danger, .btn-danger:hover, .btn-danger:focus, .btn-danger:active, .btn-danger:focus-visible {
   background: #b42318; color: var(--white); border-color: #b42318; box-shadow: none;
 }
+/* Outline buttons (the "View" links in tables). The .btn reset above leaves their hover
+   background transparent, so Bootstrap's white hover text vanished on white rows. */
+.btn-outline-primary { color: var(--purple); border-color: var(--purple); background: transparent; }
+.btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active, .btn-outline-primary:focus-visible {
+  background: var(--purple); color: var(--white); border-color: var(--purple); box-shadow: none;
+}
 .badge { font-size: inherit; line-height: normal; border-radius: 0; }
 
 /* ---------- Header ---------- */
