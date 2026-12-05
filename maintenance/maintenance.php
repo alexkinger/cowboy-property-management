@@ -37,7 +37,7 @@ if ($status !== '') {
     $sql .= ' AND m.status = ?';
     $args[] = $status;
 }
-$sql .= ' ORDER BY m.submit_date DESC, m.request_id DESC';
+$sql .= ' ORDER BY m.request_id DESC';
 $stmt = $pdo->prepare($sql);
 $stmt->execute($args);
 $requests = $stmt->fetchAll();

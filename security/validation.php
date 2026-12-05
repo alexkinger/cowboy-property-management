@@ -83,3 +83,34 @@ function validateUsername($username)
     }
     return '';
 }
+
+// Email endings (top-level domains) the app accepts. To allow another one, add it here.
+if (!defined('ALLOWED_EMAIL_TLDS')) {
+    define('ALLOWED_EMAIL_TLDS', ['com', 'net', 'org', 'edu', 'gov', 'mil', 'info', 'biz', 'us', 'ca', 'uk']);
+}
+
+/**
+ * Returns '' when the email is acceptable, otherwise an error message.
+ * 1. Length limit (254) and PHP's own syntax check (one @, no spaces, no double dots).
+ * 2. Every part of the domain is letters/digits/hyphens, with no hyphen at either end.
+ * 3. The ending (.com, .net, ...) is on the ALLOWED_EMAIL_TLDS list.
+ * This checks the address is well formed; only a confirmation email can prove it is real.
+ */
+function validateEmail($email)
+{
+    $message = 'Enter a valid email address that ends in a common domain such as .com, .net, .org or .edu.';
+    $email = (string) $email;
+    if ($email === '' || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return $message;
+    }
+    $labels = explode('.', strtolower(substr($email, strrpos($email, '@') + 1)));
+    if (count($labels) < 2) {
+        return $message;
+    }
+    foreach ($labels as $label) {
+        if (!preg_match('/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/', $label)) {
+            return $message;
+        }
+    }
+    return in_array(end($labels), ALLOWED_EMAIL_TLDS, true) ? '' : $message;
+}

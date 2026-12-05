@@ -22,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrfToken($_POST);
     if ($form['first_name'] === '' || $form['last_name'] === '') {
         $error = 'First and last name are required.';
-    } elseif (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $error = 'A valid email address is required.';
+    } elseif ($msg = validateEmail($form['email'])) {
+        $error = $msg;
     } else {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM renters WHERE email = ?');
         $stmt->execute([$form['email']]);
