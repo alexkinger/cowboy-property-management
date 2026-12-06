@@ -27,8 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = [
         'property_id' => cleanId($_POST['property_id'] ?? 0),
         'unit_number' => cleanText($_POST['unit_number'] ?? '', 20),
-        'bed' => cleanId($_POST['bed'] ?? 1),
-        'bath' => is_numeric($_POST['bath'] ?? null) ? (float) $_POST['bath'] : 1,
+        'bed' => min(50, cleanId($_POST['bed'] ?? 1)),
+        'bath' => cleanNumber($_POST['bath'] ?? 1, 50),
         'price' => cleanMoney($_POST['price'] ?? ''),
         'status' => cleanChoice($_POST['status'] ?? '', ['Vacant', 'Occupied', 'Unavailable'], ''),
         'notes' => cleanText($_POST['notes'] ?? '', 500),
@@ -39,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Choose a valid property.';
     } elseif ($form['unit_number'] === '') {
         $error = 'Unit number is required.';
+    } elseif ($form['bath'] === null) {
+        $error = 'Enter a valid bathroom count.';
     } elseif ($form['price'] === null || $form['price'] <= 0) {
         $error = 'Enter a valid monthly rent amount.';
     } elseif ($form['status'] === '') {

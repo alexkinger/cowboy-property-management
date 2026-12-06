@@ -37,13 +37,34 @@ function cleanId($value)
     return max(0, (int) $value);
 }
 
-/** Non-negative money amount, or null when invalid. */
-function cleanMoney($value)
+/**
+ * Non-negative money amount, or null when invalid.
+ * Rejects non-finite values (is_numeric accepts "1e999", which casts to INF)
+ * and anything above a sane ceiling.
+ */
+function cleanMoney($value, $max = 1000000)
 {
-    if (!is_numeric($value) || (float) $value < 0) {
+    if (!is_numeric($value)) {
         return null;
     }
-    return round((float) $value, 2);
+    $amount = (float) $value;
+    if (!is_finite($amount) || $amount < 0 || $amount > $max) {
+        return null;
+    }
+    return round($amount, 2);
+}
+
+/** Non-negative finite number (e.g. bathrooms), or null when invalid. */
+function cleanNumber($value, $max = 1000)
+{
+    if (!is_numeric($value)) {
+        return null;
+    }
+    $number = (float) $value;
+    if (!is_finite($number) || $number < 0 || $number > $max) {
+        return null;
+    }
+    return $number;
 }
 
 /** YYYY-MM-DD date string, or '' when invalid. */

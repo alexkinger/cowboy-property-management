@@ -15,6 +15,13 @@
  * All other seeded renter accounts use password: cowboy2026
  */
 
+// Command-line only: never allow this to run from a browser URL,
+// otherwise anyone could wipe and reseed the database without logging in.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: run this from the command line (php db/init-db.php).');
+}
+
 require_once __DIR__ . '/db.php';
 
 $dbFile = __DIR__ . '/cowboy.db';

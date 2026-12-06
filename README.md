@@ -7,8 +7,8 @@ Final project. A dynamic property-management web application built with PHP, PDO
 ## Run locally
 
 ```bash
-php db/init-db.php      # build + seed db/cowboy.db (only needed to reset data)
-php -S localhost:8000
+php db/init-db.php                 # build + seed db/cowboy.db (only needed to reset data)
+php -S localhost:8000 router.php   # router blocks direct URL access to db/, security/, includes/
 ```
 
 Open http://localhost:8000/login.php
@@ -32,6 +32,8 @@ The browser can send any request; the server decides whether it is allowed. Ever
 - **Logout** (`logout.php`): clears `$_SESSION`, expires the cookie, `session_destroy()`, redirects to login.
 - **CSRF**: random token stored in the session, hidden field on every state-changing form, `verifyCsrfToken` with `hash_equals` on POST; failure is a 403 before any write.
 - **Week 7 controls kept**: PDO prepared statements at the database boundary, server-side validation (`security/validation.php`), output encoding with `htmlspecialchars` at the HTML boundary, transactions where one action changes more than one table.
+- **URL hardening** (`router.php`): the built-in server is started with a router that returns 404 for direct requests to `db/` (including `cowboy.db`), `security/`, `includes/`, and `docs/`, and for any `.db`/`.sql`/`.md` file; it also guards against path traversal. `db/init-db.php` additionally refuses to run outside the command line, so the database cannot be wiped or reseeded from a browser.
+- **Numeric input hardening**: money and number fields reject non-finite values (`1e999` casts to Infinity and `is_numeric` accepts it) and absurd amounts, so bypassing the HTML `type="number"` attribute with dev tools cannot store Infinity (displayed as $0) in the database.
 
 ## CRUD use case sets (5 sets x 4 = 20 use cases)
 

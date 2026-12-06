@@ -8,7 +8,7 @@
   "portsAttributes": {
     "8000": { "label": "PHP dev server", "onAutoForward": "openBrowser" }
   },
-  "postAttachCommand": "echo 'Start the site with: php -S 0.0.0.0:8000   then open the forwarded port and go to /login.php'",
+  "postAttachCommand": "echo 'Start the site with: php -S 0.0.0.0:8000 router.php   then open the forwarded port and go to /login.php'",
   "customizations": {
     "vscode": {
       "extensions": ["bmewburn.vscode-intelephense-client"]
