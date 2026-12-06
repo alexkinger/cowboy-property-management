@@ -1,8 +1,9 @@
 # Manual test script (final project)
 
 Full walkthrough of everything the app should be capable of, in rubric order.
-Run locally (`php -S localhost:8000`) or in a Codespace (`php -S 0.0.0.0:8000`,
-open the forwarded port). Reset data anytime: stop the server, `php db/init-db.php`.
+Run locally (`php -S localhost:8000 router.php`) or in a Codespace
+(`php -S 0.0.0.0:8000 router.php`, open the forwarded port).
+Reset data anytime: stop the server, `php db/init-db.php`.
 
 ## Logins
 
@@ -20,6 +21,13 @@ open the forwarded port). Reset data anytime: stop the server, `php db/init-db.p
 - [ ] Logout -> "You have been logged out"; Back button + reload cannot re-enter a protected page
 - [ ] Idle timeout: 20+ min idle session bounces to login with "session expired" (mention in demo)
 - [ ] CSRF: every form has a hidden token; a forged POST without it gets 403 (code walkthrough point)
+- [ ] URL hardening (run with `router.php`): `/db/cowboy.db`, `/db/init-db.php`,
+      `/security/auth.php`, `/includes/header.php` all return 404
+- [ ] `php db/init-db.php` works in the terminal, but requesting it over HTTP
+      (even without the router) returns 403 "run this from the command line"
+- [ ] Infinity fix: change a money input to type="text" via dev tools (or POST directly),
+      enter `1e999` for unit price, bathroom count, or lease rent -> clear validation error,
+      nothing stored; same for absurd amounts over $1,000,000
 
 ## 2. Authorization (roles)
 
